@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>คู่มือ Force Flow Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0d14;
+    --bg2: #111622;
+    --bg3: #161d2e;
+    --border: #1e2d4a;
+    --accent: #00d4ff;
+    --accent2: #00ff88;
+    --accent3: #ff6b35;
+    --red: #ff4757;
+    --green: #2ed573;
+    --text: #c8d8f0;
+    --text-dim: #6b7fa3;
+    --heading: #e8f4ff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    padding: 60px 0 40px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.3);
+    color: var(--accent);
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+
+  .badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: blink 1.5s ease infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+
+  h1 {
+    font-size: 42px;
+    font-weight: 700;
+    color: var(--heading);
+    line-height: 1.2;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #e8f4ff, #00d4ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    color: var(--text-dim);
+    font-size: 16px;
+  }
+
+  /* Sections */
+  section {
+    padding: 48px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--heading);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  h2 .step-num {
+    width: 32px;
+    height: 32px;
+    background: var(--accent);
+    color: #000;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: 'IBM Plex Mono', monospace;
+    flex-shrink: 0;
+  }
+
+  h3 {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--accent);
+    margin: 24px 0 10px;
+  }
+
+  p { margin-bottom: 12px; color: var(--text); }
+
+  /* Cards */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+
+  .card-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 600px) {
+    .card-row { grid-template-columns: 1fr; }
+    h1 { font-size: 30px; }
+  }
+
+  /* Steps */
+  .steps {
+    counter-reset: step-counter;
+  }
+
+  .step {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+    align-items: flex-start;
+  }
+
+  .step-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .step-content h4 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--heading);
+    margin-bottom: 4px;
+  }
+
+  .step-content p {
+    margin: 0;
+    font-size: 15px;
+    color: var(--text-dim);
+  }
+
+  /* Highlight box */
+  .highlight {
+    background: rgba(0,212,255,0.05);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 16px 20px;
+    margin: 16px 0;
+  }
+
+  .highlight.green {
+    background: rgba(0,255,136,0.05);
+    border-color: var(--accent2);
+  }
+
+  .highlight.orange {
+    background: rgba(255,107,53,0.07);
+    border-color: var(--accent3);
+  }
+
+  .highlight.red {
+    background: rgba(255,71,87,0.07);
+    border-color: var(--red);
+  }
+
+  /* Signal boxes */
+  .signal-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 16px 0;
+  }
+
+  @media (max-width: 600px) {
+    .signal-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  .signal-box {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .signal-box .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin: 0 auto 8px;
+  }
+
+  .signal-box .label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--heading);
+    margin-bottom: 4px;
+  }
+
+  .signal-box .desc {
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.4;
+  }
+
+  /* Code-style pill */
+  .pill {
+    display: inline-block;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+  }
+
+  /* Table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 15px;
+  }
+
+  th {
+    background: var(--bg3);
+    color: var(--heading);
+    font-weight: 600;
+    padding: 10px 14px;
+    text-align: left;
+    border: 1px solid var(--border);
+  }
+
+  td {
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+
+  .bull { color: var(--green); font-weight: 600; }
+  .bear { color: var(--red); font-weight: 600; }
+  .neut { color: var(--text-dim); }
+
+  /* Tip box */
+  .tip {
+    display: flex;
+    gap: 12px;
+    background: rgba(255,215,0,0.06);
+    border: 1px solid rgba(255,215,0,0.2);
+    border-radius: 10px;
+    padding: 16px;
+    margin: 16px 0;
+    align-items: flex-start;
+  }
+
+  .tip .icon { font-size: 20px; flex-shrink: 0; }
+  .tip .text { font-size: 15px; color: var(--text); }
+  .tip .text strong { color: #ffd700; }
+
+  /* Footer */
+  footer {
+    padding: 40px 0;
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 14px;
+  }
+
+  footer a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  /* Dashboard preview */
+  .dashboard-preview {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin: 20px 0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+  }
+
+  .dashboard-preview .title-bar {
+    color: var(--accent);
+    font-size: 11px;
+    letter-spacing: 2px;
+    margin-bottom: 14px;
+    opacity: 0.7;
+  }
+
+  .dash-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+
+  .dash-row:last-child { border: none; }
+
+  .dash-row .sym { color: var(--heading); }
+  .dash-row .up { color: var(--green); }
+  .dash-row .down { color: var(--red); }
+  .dash-row .neutral { color: #888; }
+
+  ul {
+    padding-left: 20px;
+    margin-bottom: 12px;
+  }
+
+  ul li {
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+
+  ul li::marker { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="badge">TradingView · Pine Script</div>
+    <h1>Force Flow Dashboard</h1>
+    <p class="subtitle">คู่มือการใช้งานฉบับสมบูรณ์ · โดย sxndxy0x0</p>
+  </header>
+
+  <!-- SECTION 1: What is it -->
+  <section>
+    <h2><span class="step-num">🔍</span> Force Flow Dashboard คืออะไร?</h2>
+    <p>
+      Force Flow Dashboard เป็น <strong>อินดิเคเตอร์บน TradingView</strong> ที่แสดงผลแบบ Dashboard รวมสัญญาณซื้อ-ขายจากหลายสกุลเงินหรือหลักทรัพย์พร้อมกันในหน้าจอเดียว ช่วยให้มองภาพรวมตลาดได้รวดเร็ว โดยไม่ต้องเปิดชาร์ตทีละคู่
+    </p>
+    <div class="highlight">
+      <strong>เหมาะสำหรับ:</strong> เทรดเดอร์ที่ต้องการสแกนตลาดหลายคู่พร้อมกัน เพื่อหาจังหวะเข้าเทรดที่มีแรงส่ง (Momentum) ชัดเจน
+    </div>
+
+    <!-- Mock dashboard -->
+    <div class="dashboard-preview">
+      <div class="title-bar">FORCE FLOW DASHBOARD · ตัวอย่าง XAUUSD</div>
+      <div class="dash-row">
+        <span class="sym">XAUUSD 🥇</span>
+        <span class="up">▲ STRONG BUY</span>
+        <span class="up">+1.4%</span>
+      </div>
+      <div class="dash-row">
+        <span class="sym">XAGUSD</span>
+        <span class="up">▲ BUY</span>
+        <span class="up">+0.9%</span>
+      </div>
+      <div class="dash-row">
+        <span class="sym">EURUSD</span>
+        <span class="neutral">→ NEUTRAL</span>
+        <span class="neutral">+0.0%</span>
+      </div>
+      <div class="dash-row">
+        <span class="sym">USDJPY</span>
+        <span class="down">▼ SELL</span>
+        <span class="down">-0.3%</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: How to add to chart -->
+  <section>
+    <h2><span class="step-num">📌</span> วิธีเพิ่มลงบนชาร์ต</h2>
+    <p>มี <strong>2 วิธี</strong> ในการเพิ่ม Force Flow Dashboard ลงชาร์ต — เลือกวิธีที่สะดวกได้เลย</p>
+
+    <!-- METHOD A -->
+    <div style="margin: 24px 0 8px;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+        <div style="background:rgba(255,215,0,0.15);border:1px solid rgba(255,215,0,0.4);color:#ffd700;font-weight:700;font-size:13px;padding:4px 14px;border-radius:100px;font-family:'IBM Plex Mono',monospace;">วิธีที่ 1 · แนะนำ ⭐</div>
+        <span style="font-size:17px;font-weight:600;color:var(--heading)">เพิ่มจากรายการโปรด (Favorites)</span>
+      </div>
+    </div>
+
+    <div class="highlight green" style="margin-bottom:16px;">
+      ✅ <strong>วิธีนี้เหมาะที่สุด</strong> เพราะเพิ่มอินดิเคเตอร์เข้าชาร์ตได้เลย โดยไม่ต้องค้นหาใหม่ทุกครั้ง — เหมาะสำหรับคนที่บันทึกไว้ในรายการโปรดแล้ว
+    </div>
+
+    <div class="steps">
+
+      <div class="step">
+        <div class="step-icon">1️⃣</div>
+        <div class="step-content">
+          <h4>เปิดชาร์ต XAUUSD บน TradingView</h4>
+          <p>เข้า <strong>tradingview.com</strong> → เปิดชาร์ตคู่ที่ต้องการ เช่น <span class="pill">XAUUSD</span></p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-icon">2️⃣</div>
+        <div class="step-content">
+          <h4>กดปุ่ม "Indicators" บนแถบเครื่องมือ</h4>
+          <p>มองหาปุ่ม <span class="pill">Indicators</span> ที่แถบด้านบนของชาร์ต (หรือกดแป้นพิมพ์ลัด <span class="pill">/</span>) เพื่อเปิดหน้าต่างค้นหา</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-icon">3️⃣</div>
+        <div class="step-content">
+          <h4>คลิกแท็บ "Favorites" หรือ "รายการโปรด"</h4>
+          <p>ในหน้าต่าง Indicators จะมีแถบเมนูด้านบน ให้คลิกที่ <span class="pill">⭐ Favorites</span> เพื่อเข้าสู่รายการโปรดของคุณ</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-icon">4️⃣</div>
+        <div class="step-content">
+          <h4>หา "Force Flow Dashboard" ในรายการ แล้วคลิก</h4>
+          <p>เลื่อนหา <strong>Force Flow Dashboard</strong> ในรายการโปรด → คลิกที่ชื่อ → อินดิเคเตอร์จะถูกเพิ่มลงชาร์ตทันที</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div style="border-top: 1px dashed var(--border); margin: 32px 0 24px; position:relative;">
+      <span style="position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--bg);padding:0 12px;color:var(--text-dim);font-size:13px;">หรือ</span>
+    </div>
+
+    <!-- METHOD B -->
+    <div style="margin: 8px 0 16px;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+        <div style="background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.3);color:var(--accent);font-weight:700;font-size:13px;padding:4px 14px;border-radius:100px;font-family:'IBM Plex Mono',monospace;">วิธีที่ 2</div>
+        <span style="font-size:17px;font-weight:600;color:var(--heading)">เพิ่มผ่านลิงก์โดยตรง</span>
+      </div>
+    </div>
+
+    <div class="steps">
+
+      <div class="step">
+        <div class="step-icon">1️⃣</div>
+        <div class="step-content">
+          <h4>เปิดหน้า Script ของ Force Flow</h4>
+          <p>คลิกลิงก์: <strong>th.tradingview.com/script/2TfD8TPr/</strong></p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-icon">2️⃣</div>
+        <div class="step-content">
+          <h4>กดปุ่ม "ใช้บนชาร์ต"</h4>
+          <p>มองหาปุ่ม <span class="pill">ใช้บนชาร์ต</span> สีน้ำเงิน ด้านบนขวาของหน้า Script แล้วคลิก — จะเปิดชาร์ตพร้อมเพิ่มอินดิเคเตอร์ทันที</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="tip">
+      <div class="icon">⭐</div>
+      <div class="text"><strong>เคล็ดลับ:</strong> หลังเพิ่มลงชาร์ตครั้งแรกแล้ว ให้กดดาวที่ชื่ออินดิเคเตอร์เพื่อบันทึกเป็น Favorites ครั้งต่อไปหาได้จากแท็บ Favorites ได้เลย ไม่ต้องค้นใหม่</div>
+    </div>
+
+    <div class="highlight orange">
+      ⚠️ <strong>หมายเหตุ:</strong> อินดิเคเตอร์นี้แสดงผลเป็น <strong>Panel แยก</strong> (Pane ใหม่) ด้านล่างชาร์ต ไม่ได้ทับบนแท่งเทียน ถ้าไม่เห็นอะไร ให้ Scroll ลงมาดูด้านล่างชาร์ต
+    </div>
+  </section>
+
+  <!-- SECTION 3: Reading signals -->
+  <section>
+    <h2><span class="step-num">📊</span> อ่านสัญญาณใน Dashboard</h2>
+    <p>Dashboard จะแสดงสัญญาณของแต่ละสินทรัพย์ที่ตั้งไว้ โดยใช้สีและป้ายบ่งบอกทิศทาง:</p>
+
+    <div class="signal-grid">
+      <div class="signal-box">
+        <div class="dot" style="background:#2ed573"></div>
+        <div class="label" style="color:#2ed573">Strong Buy</div>
+        <div class="desc">แรงซื้อแรง มีโมเมนตัมขาขึ้น</div>
+      </div>
+      <div class="signal-box">
+        <div class="dot" style="background:#7bed9f"></div>
+        <div class="label" style="color:#7bed9f">Buy</div>
+        <div class="desc">สัญญาณซื้อ แนวโน้มบวก</div>
+      </div>
+      <div class="signal-box">
+        <div class="dot" style="background:#888"></div>
+        <div class="label" style="color:#aaa">Neutral</div>
+        <div class="desc">ไม่มีทิศชัดเจน รอสัญญาณ</div>
+      </div>
+      <div class="signal-box">
+        <div class="dot" style="background:#ff6b81"></div>
+        <div class="label" style="color:#ff6b81">Sell</div>
+        <div class="desc">สัญญาณขาย แนวโน้มลบ</div>
+      </div>
+      <div class="signal-box">
+        <div class="dot" style="background:#ff4757"></div>
+        <div class="label" style="color:#ff4757">Strong Sell</div>
+        <div class="desc">แรงขายแรง มีโมเมนตัมขาลง</div>
+      </div>
+    </div>
+
+    <h3>ตัวอย่างการอ่านตาราง (สำหรับ XAUUSD)</h3>
+    <table>
+      <tr>
+        <th>สัญลักษณ์</th>
+        <th>สัญญาณ</th>
+        <th>ความหมาย</th>
+        <th>แนวทาง</th>
+      </tr>
+      <tr>
+        <td>XAUUSD 🥇</td>
+        <td class="bull">▲ Strong Buy</td>
+        <td>Force ไหลเข้าทองแรง</td>
+        <td class="bull">พิจารณา Buy Gold</td>
+      </tr>
+      <tr>
+        <td>XAUUSD 🥇</td>
+        <td class="neut">→ Neutral</td>
+        <td>แรงซื้อ-ขายสมดุล ราคาไซด์เวย์</td>
+        <td class="neut">รอสัญญาณชัดขึ้น</td>
+      </tr>
+      <tr>
+        <td>XAUUSD 🥇</td>
+        <td class="bear">▼ Strong Sell</td>
+        <td>Force ไหลออกจากทองแรง</td>
+        <td class="bear">พิจารณา Sell Gold / ปิด Buy</td>
+      </tr>
+    </table>
+  </section>
+
+  <!-- SECTION 4: Settings -->
+  <section>
+    <h2><span class="step-num">⚙️</span> การตั้งค่า (Settings)</h2>
+    <p>คลิกที่ไอคอนเฟือง ⚙️ ที่ชื่ออินดิเคเตอร์ด้านบนชาร์ต เพื่อเปิดการตั้งค่า:</p>
+
+    <div class="card-row">
+      <div class="card">
+        <h3 style="margin-top:0">📋 Symbols / คู่เงิน</h3>
+        <p style="font-size:14px;color:var(--text-dim)">ใส่ชื่อสินทรัพย์ที่ต้องการติดตาม เช่น <span class="pill">BTCUSDT</span> <span class="pill">ETHUSDT</span> โดยแต่ละตัวคั่นด้วยจุลภาค</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">⏱ Timeframe</h3>
+        <p style="font-size:14px;color:var(--text-dim)">เลือก Timeframe สำหรับคำนวณสัญญาณ เช่น <span class="pill">15m</span> <span class="pill">1H</span> <span class="pill">4H</span> <span class="pill">1D</span></p>
+      </div>
+    </div>
+
+    <div class="card-row">
+      <div class="card">
+        <h3 style="margin-top:0">📏 Period / ระยะ</h3>
+        <p style="font-size:14px;color:var(--text-dim)">ความยาวของช่วงคำนวณ Force Flow ค่า Default มักเป็น <span class="pill">14</span> ปรับสั้นลงเพื่อสัญญาณเร็วขึ้น</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">🎨 Display</h3>
+        <p style="font-size:14px;color:var(--text-dim)">ปรับขนาด ตำแหน่ง และสีของ Dashboard ตามความชอบ</p>
+      </div>
+    </div>
+
+    <div class="tip">
+      <div class="icon">🥇</div>
+      <div class="text"><strong>สำหรับทองคำ XAUUSD:</strong> แนะนำใช้ Timeframe <span class="pill">1H</span> หรือ <span class="pill">4H</span> เพราะทองมีความผันผวนสูง การใช้ TF ยาวจะกรอง Noise ได้ดีกว่า</div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: Tips -->
+  <section>
+    <h2><span class="step-num">🚀</span> เคล็ดลับการใช้งาน</h2>
+
+    <div class="card">
+      <h3 style="margin-top:0">✅ ใช้ร่วมกับ Price Action</h3>
+      <p>Force Flow Dashboard ช่วย <em>กรองทิศทาง</em> ของทองคำ ไม่ควรใช้เป็น Entry เพียงอย่างเดียว ควรรอ Price Action ยืนยันที่ Support/Resistance สำคัญก่อนเปิด Order</p>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">✅ ดูร่วมกับ DXY (ดัชนีดอลลาร์)</h3>
+      <p>ทองคำมีความสัมพันธ์กลับด้านกับ DXY — ถ้า Force Flow ของ XAUUSD แสดง Buy แต่ DXY แข็งแกร่ง ให้ระวังสัญญาณหลอก ควรรอให้ DXY อ่อนตัวก่อน</p>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">✅ ตั้ง Symbol ให้ถูกต้อง</h3>
+      <p>ในการตั้งค่าอินดิเคเตอร์ ให้ใส่ <span class="pill">XAUUSD</span> ในช่อง Symbols พร้อมคู่อื่นที่ต้องการติดตาม เช่น <span class="pill">XAUUSD, XAGUSD, DXY</span></p>
+    </div>
+
+    <div class="highlight red">
+      ❌ <strong>ข้อควรระวัง:</strong> ทองคำอ่อนไหวต่อข่าว NFP, CPI, Fed — ช่วงประกาศข่าวสำคัญ สัญญาณอาจกลับทิศทางเร็ว ควรระวังพิเศษและลด Position ก่อนข่าว
+    </div>
+  </section>
+
+  <!-- SECTION 6: FAQ -->
+  <section>
+    <h2><span class="step-num">❓</span> คำถามที่พบบ่อย</h2>
+
+    <h3>ใส่ XAUUSD แล้วหาสัญลักษณ์ไม่เจอ?</h3>
+    <p>→ ตรวจสอบให้แน่ใจว่าใส่เป็น <span class="pill">XAUUSD</span> (ตัวพิมพ์ใหญ่ทั้งหมด) ในช่อง Symbol ของการตั้งค่า บางโบรกเกอร์อาจใช้ชื่อต่างกัน เช่น <span class="pill">GOLD</span> หรือ <span class="pill">XAU/USD</span></p>
+
+    <h3>กดแล้วชาร์ตไม่เปลี่ยนเลย?</h3>
+    <p>→ อินดิเคเตอร์นี้แสดงเป็น Pane แยกด้านล่าง ให้ <strong>Scroll หน้าจอลงมา</strong> หรือลาก Divider ระหว่าง Pane ให้ขยายขึ้น</p>
+
+    <h3>สำหรับทองคำ XAUUSD ใช้ Timeframe ไหนดีที่สุด?</h3>
+    <p>→ แนะนำ <span class="pill">1H</span> สำหรับ Intraday และ <span class="pill">4H</span> สำหรับ Swing Trade ทองคำผันผวนสูง ไม่แนะนำ TF ต่ำกว่า <span class="pill">15m</span> เพราะ Noise มาก</p>
+
+    <h3>ฟรีหรือต้องจ่ายเงิน?</h3>
+    <p>→ <strong>ฟรี 100%</strong> เป็น Open-Source Script สามารถใช้งานได้เลยโดยไม่มีค่าใช้จ่าย</p>
+  </section>
+
+  <footer>
+    <p>คู่มือจัดทำจากอินดิเคเตอร์ <strong>Force Flow Dashboard</strong> โดย <a href="https://th.tradingview.com/u/sxndxy0x0/" target="_blank">@sxndxy0x0</a> บน TradingView</p>
+    <p style="margin-top:8px;font-size:12px;">⚠️ เนื้อหานี้เพื่อการศึกษาเท่านั้น ไม่ใช่คำแนะนำการลงทุน</p>
+  </footer>
+
+</div>
+
+</body>
+</html>
